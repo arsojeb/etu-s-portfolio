@@ -1,0 +1,311 @@
+:root {
+  --bg: #0d1117; /* Deep Dark */
+  --bg-secondary: rgba(
+    22,
+    27,
+    34,
+    0.85
+  ); /* Increased transparency for video visibility */
+  --fg: #e6edf3;
+  --muted: #7d8590;
+  --accent: #58a6ff; /* Neon Blue */
+  --keyword: #ff7b72; /* Neon Red */
+  --string: #a5d6ff; /* Cyan */
+  --function: #d2a8ff; /* Purple */
+  --variable: #ffa657; /* Orange */
+  --border: rgba(240, 246, 252, 0.1);
+  --glow: rgba(88, 166, 255, 0.15);
+  --nav-bg: rgba(13, 17, 23, 0.85);
+}
+
+[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-secondary: rgba(
+    255,
+    255,
+    255,
+    0.85
+  ); /* Semi-transparent white for glass effect */
+  --fg: #1f2328;
+  --muted: #656d76;
+  --accent: #0969da;
+  --keyword: #cf222e;
+  --string: #0a3069;
+  --function: #8250df;
+  --variable: #953800;
+  --border: rgba(0, 0, 0, 0.1);
+  --glow: rgba(9, 105, 218, 0.1);
+  --nav-bg: rgba(255, 255, 255, 0.85);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "JetBrains Mono", monospace;
+  background-color: var(--bg);
+  color: var(--fg);
+  line-height: 1.6;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* --- VIDEO BACKGROUND SETUP --- */
+
+/* 1. The Video Container */
+.video-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2; /* Behind everything */
+  overflow: hidden;
+}
+
+.video-bg video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Cover entire screen */
+  opacity: 0.4; /* Default opacity for dark mode */
+  transition: opacity 0.5s ease;
+}
+
+/* 2. The Overlay (for readability) */
+.bg-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1; /* Above video, below content */
+  background-color: rgba(13, 17, 23, 0.7); /* Dark tint */
+  transition: background-color 0.5s ease;
+}
+
+/* Overlay adjustments for Light Mode */
+[data-theme="light"] .bg-overlay {
+  background-color: rgba(255, 255, 255, 0.8); /* Light tint */
+}
+[data-theme="light"] .video-bg video {
+  opacity: 0.2; /* Fade video more in light mode */
+}
+
+/* Ambient Glows (On top of video/overlay) */
+.glow-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(100px);
+  z-index: 0; /* Above overlay */
+  opacity: 0.2;
+  pointer-events: none;
+}
+.glow-1 {
+  width: 600px;
+  height: 600px;
+  background: var(--accent);
+  top: -200px;
+  right: -200px;
+}
+.glow-2 {
+  width: 400px;
+  height: 400px;
+  background: var(--function);
+  bottom: 10%;
+  left: -100px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 10px;
+}
+
+/* Cursor */
+.cursor {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.1s ease,
+    width 0.2s ease,
+    height 0.2s ease,
+    background 0.2s ease;
+  mix-blend-mode: difference;
+}
+
+.cursor.hover {
+  transform: translate(-50%, -50%) scale(1.5);
+  background: rgba(88, 166, 255, 0.3);
+  border-color: transparent;
+}
+
+@media (max-width: 768px) {
+  .cursor {
+    display: none;
+  }
+  body {
+    cursor: auto;
+  }
+}
+
+/* Syntax Colors */
+.c-key {
+  color: var(--keyword);
+}
+.c-str {
+  color: var(--string);
+}
+.c-fun {
+  color: var(--function);
+}
+.c-var {
+  color: var(--variable);
+}
+.c-com {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Glass Card Style */
+.glass-card {
+  background: var(--bg-secondary);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+  position: relative; /* Ensure it sits above overlay */
+  z-index: 1;
+}
+
+.glass-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 40px var(--glow);
+  border-color: var(--accent);
+}
+
+/* Window Controls */
+.window-dots {
+  display: flex;
+  gap: 6px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.1);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.red {
+  background: #ff5f56;
+}
+.yellow {
+  background: #ffbd2e;
+}
+.green {
+  background: #27c93f;
+}
+
+/* Mobile Menu */
+#mobile-menu {
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 50;
+}
+#mobile-menu.open {
+  transform: translateX(0);
+}
+
+/* Reveal Animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Button Styles */
+.btn {
+  padding: 12px 24px;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  font-family: inherit;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  display: inline-block;
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  z-index: -1;
+  transition: width 0.3s;
+}
+
+.btn:hover::before {
+  width: 100%;
+}
+.btn:hover {
+  color: var(--bg);
+}
+
+/* Timeline */
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  background: var(--border);
+}
+.timeline-item::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 8px;
+  width: 9px;
+  height: 9px;
+  background: var(--bg);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+}
